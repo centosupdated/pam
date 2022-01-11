@@ -3,7 +3,7 @@
 Summary: An extensible library which provides authentication for applications
 Name: pam
 Version: 1.5.1
-Release: 8%{?dist}
+Release: 9%{?dist}
 # The library is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 # pam_timestamp, pam_loginuid, and pam_console modules are GPLv2+.
@@ -30,6 +30,8 @@ Patch3:  pam-1.3.0-unix-nomsg.patch
 Patch4:  pam-1.5.1-timestamp-openssl-hmac-authentication.patch
 # https://github.com/linux-pam/linux-pam/commit/ec0e724fe53188c5c762c34ca9db6681c0de01b8
 Patch5:  pam-1.5.1-pam_filter_close_file_after_controlling_tty.patch
+# https://github.com/linux-pam/linux-pam/commit/3234488f2c52a021eec87df1990d256314c21bff
+Patch6:  pam-1.5.1-pam-limits-unlimited-value.patch
 
 %global _pamlibdir %{_libdir}
 %global _moduledir %{_libdir}/security
@@ -117,6 +119,7 @@ cp %{SOURCE18} .
 %patch3 -p1 -b .nomsg
 %patch4 -p1 -b .timestamp-openssl-hmac-authentication
 %patch5 -p1 -b .pam_filter_close_file_after_controlling_tty
+%patch6 -p1 -b .pam-limits-unlimited-value
 
 autoreconf -i
 
@@ -371,6 +374,9 @@ done
 %doc doc/sag/*.txt doc/sag/html
 
 %changelog
+* Thu Dec  2 2021 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-9
+- pam_limits: "Unlimited" is not a valid value for RLIMIT_NOFILE. Resolves: #1989900
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.5.1-8
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
