@@ -3,7 +3,7 @@
 Summary: An extensible library which provides authentication for applications
 Name: pam
 Version: 1.3.1
-Release: 19%{?dist}
+Release: 20%{?dist}
 # The library is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 # pam_timestamp, pam_loginuid, and pam_console modules are GPLv2+.
@@ -77,6 +77,12 @@ Patch53: pam-1.3.1-pam-motd-support-multiple-motd-paths.patch
 Patch54: pam-1.3.1-pam-motd-fix-segmentation-fault.patch
 # https://github.com/linux-pam/linux-pam/commit/62cd745d730e5ba13d5d7092ac566fc0b2148e61
 Patch55: pam-1.3.1-pam-motd-fix-memory-leak.patch
+# Needed by the next patch. Already upstreamed
+Patch56: pam-1.3.1-pam-cc-compat.patch
+Patch57: pam-1.3.1-inline.patch
+# https://github.com/linux-pam/linux-pam/commit/9bcbe96d9e82a23d983c0618178a8dc25596ac2d
+# https://github.com/linux-pam/linux-pam/commit/fc867a9e22eac2c9a0ed0577776bba4df21c9aad
+Patch58: pam-1.3.1-faillock-load-conf-from-file.patch
 
 %define _pamlibdir %{_libdir}
 %define _moduledir %{_libdir}/security
@@ -180,6 +186,9 @@ cp %{SOURCE18} .
 %patch53 -p1 -b .pam-motd-support-multiple-motd-paths
 %patch54 -p1 -b .pam-motd-fix-segmentation-fault
 %patch55 -p1 -b .pam-motd-fix-memory-leak
+%patch56 -p1 -b .pam-cc-compat
+%patch57 -p1 -b .inline
+%patch58 -p1 -b .faillock-load-conf-from-file
 
 autoreconf -i
 
@@ -432,6 +441,9 @@ done
 %doc doc/specs/rfc86.0.txt
 
 %changelog
+* Thu May 26 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.3.1-20
+- faillock: load configuration from file. Resolves: #1978029
+
 * Mon May 23 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.3.1-19
 - Add the motd.d directories (empty) to silence warnings and to
   provide proper ownership for them. Resolves: #2014458
