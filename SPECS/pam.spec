@@ -3,7 +3,7 @@
 Summary: An extensible library which provides authentication for applications
 Name: pam
 Version: 1.5.1
-Release: 9%{?dist}
+Release: 9%{?dist}.1
 # The library is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 # pam_timestamp, pam_loginuid, and pam_console modules are GPLv2+.
@@ -32,6 +32,9 @@ Patch4:  pam-1.5.1-timestamp-openssl-hmac-authentication.patch
 Patch5:  pam-1.5.1-pam_filter_close_file_after_controlling_tty.patch
 # https://github.com/linux-pam/linux-pam/commit/3234488f2c52a021eec87df1990d256314c21bff
 Patch6:  pam-1.5.1-pam-limits-unlimited-value.patch
+# https://github.com/linux-pam/linux-pam/commit/9bcbe96d9e82a23d983c0618178a8dc25596ac2d
+# https://github.com/linux-pam/linux-pam/commit/fc867a9e22eac2c9a0ed0577776bba4df21c9aad
+Patch7:  pam-1.5.1-faillock-load-conf-from-file.patch
 
 %global _pamlibdir %{_libdir}
 %global _moduledir %{_libdir}/security
@@ -120,6 +123,7 @@ cp %{SOURCE18} .
 %patch4 -p1 -b .timestamp-openssl-hmac-authentication
 %patch5 -p1 -b .pam_filter_close_file_after_controlling_tty
 %patch6 -p1 -b .pam-limits-unlimited-value
+%patch7 -p1 -b .faillock-load-conf-from-file
 
 autoreconf -i
 
@@ -374,6 +378,9 @@ done
 %doc doc/sag/*.txt doc/sag/html
 
 %changelog
+* Mon Aug  1 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-9.1
+- faillock: load configuration from file. Resolves: #2112888
+
 * Thu Dec  2 2021 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-9
 - pam_limits: "Unlimited" is not a valid value for RLIMIT_NOFILE. Resolves: #1989900
 
