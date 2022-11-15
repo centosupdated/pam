@@ -3,7 +3,7 @@
 Summary: An extensible library which provides authentication for applications
 Name: pam
 Version: 1.5.1
-Release: 9%{?dist}.1
+Release: 12%{?dist}
 # The library is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 # pam_timestamp, pam_loginuid, and pam_console modules are GPLv2+.
@@ -32,9 +32,13 @@ Patch4:  pam-1.5.1-timestamp-openssl-hmac-authentication.patch
 Patch5:  pam-1.5.1-pam_filter_close_file_after_controlling_tty.patch
 # https://github.com/linux-pam/linux-pam/commit/3234488f2c52a021eec87df1990d256314c21bff
 Patch6:  pam-1.5.1-pam-limits-unlimited-value.patch
+# https://github.com/linux-pam/linux-pam/commit/a35e092e24ee7632346a0e1b4a203c04d4cd2c62
+Patch7:  pam-1.5.1-pam-keyinit-thread-safe.patch
 # https://github.com/linux-pam/linux-pam/commit/9bcbe96d9e82a23d983c0618178a8dc25596ac2d
 # https://github.com/linux-pam/linux-pam/commit/fc867a9e22eac2c9a0ed0577776bba4df21c9aad
-Patch7:  pam-1.5.1-faillock-load-conf-from-file.patch
+Patch8:  pam-1.5.1-faillock-load-conf-from-file.patch
+# https://github.com/linux-pam/linux-pam/commit/370064ef6f99581b08d473a42bb3417d5dda3e4e
+Patch9:  pam-1.5.1-pam-usertype-SYS_UID_MAX.patch
 
 %global _pamlibdir %{_libdir}
 %global _moduledir %{_libdir}/security
@@ -123,7 +127,9 @@ cp %{SOURCE18} .
 %patch4 -p1 -b .timestamp-openssl-hmac-authentication
 %patch5 -p1 -b .pam_filter_close_file_after_controlling_tty
 %patch6 -p1 -b .pam-limits-unlimited-value
-%patch7 -p1 -b .faillock-load-conf-from-file
+%patch7 -p1 -b .pam-keyinit-thread-safe
+%patch8 -p1 -b .faillock-load-conf-from-file
+%patch9 -p1 -b .pam-usertype-SYS_UID_MAX
 
 autoreconf -i
 
@@ -378,8 +384,14 @@ done
 %doc doc/sag/*.txt doc/sag/html
 
 %changelog
-* Mon Aug  1 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-9.1
-- faillock: load configuration from file. Resolves: #2112888
+* Thu Jun 23 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-12
+- pam_usertype: only use SYS_UID_MAX for system users. Resolves: #2078421
+
+* Wed May 25 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-11
+- faillock: load configuration from file. Resolves: #2061698
+
+* Tue May 17 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-10
+- pam_keyinit: thread-safe implementation. Resolves: #2061696
 
 * Thu Dec  2 2021 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-9
 - pam_limits: "Unlimited" is not a valid value for RLIMIT_NOFILE. Resolves: #1989900
