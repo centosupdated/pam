@@ -3,7 +3,7 @@
 Summary: An extensible library which provides authentication for applications
 Name: pam
 Version: 1.5.1
-Release: 12%{?dist}
+Release: 14%{?dist}
 # The library is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 # pam_timestamp, pam_loginuid, and pam_console modules are GPLv2+.
@@ -39,6 +39,15 @@ Patch7:  pam-1.5.1-pam-keyinit-thread-safe.patch
 Patch8:  pam-1.5.1-faillock-load-conf-from-file.patch
 # https://github.com/linux-pam/linux-pam/commit/370064ef6f99581b08d473a42bb3417d5dda3e4e
 Patch9:  pam-1.5.1-pam-usertype-SYS_UID_MAX.patch
+# https://github.com/linux-pam/linux-pam/commit/ba2f6dd8b81ea2a58262c1709bec906b6852591d
+# https://github.com/linux-pam/linux-pam/commit/1180bde923a22605fe8075cd1fe7992ed7513411
+Patch10: pam-1.5.1-pam-pwhistory-load-conf-from-file.patch
+# https://github.com/linux-pam/linux-pam/commit/40c271164dbcebfc5304d0537a42fb42e6b6803c
+Patch11: pam-1.5.1-pam-lastlog-check-localtime_r-return-value.patch
+# https://github.com/linux-pam/linux-pam/commit/bcbf145ce925934214e48200c27c9ff736452549
+Patch12: pam-1.5.1-pam-faillock-clarify-missing-user.patch
+# https://github.com/linux-pam/linux-pam/commit/10086bc69663fa819277af244eeb5b629a2403b8
+Patch13: pam-1.5.1-pam-faillock-avoid-logging-erroneous.patch
 
 %global _pamlibdir %{_libdir}
 %global _moduledir %{_libdir}/security
@@ -130,6 +139,10 @@ cp %{SOURCE18} .
 %patch7 -p1 -b .pam-keyinit-thread-safe
 %patch8 -p1 -b .faillock-load-conf-from-file
 %patch9 -p1 -b .pam-usertype-SYS_UID_MAX
+%patch10 -p1 -b .pam-pwhistory-load-conf-from-file
+%patch11 -p1 -b .pam-lastlog-check-localtime_r-return-value
+%patch12 -p1 -b .pam-faillock-clarify-missing-user
+%patch13 -p1 -b .pam-faillock-avoid-logging-erroneous
 
 autoreconf -i
 
@@ -352,6 +365,7 @@ done
 %dir %{_secconfdir}/namespace.d
 %attr(755,root,root) %config(noreplace) %{_secconfdir}/namespace.init
 %config(noreplace) %{_secconfdir}/pam_env.conf
+%config(noreplace) %{_secconfdir}/pwhistory.conf
 %config(noreplace) %{_secconfdir}/time.conf
 %config(noreplace) %{_secconfdir}/opasswd
 %dir %{_secconfdir}/console.apps
@@ -384,6 +398,14 @@ done
 %doc doc/sag/*.txt doc/sag/html
 
 %changelog
+* Tue Nov 29 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-14
+- pam_lastlog: check localtime_r() return value. Resolves: #2130124
+- pam_faillock: clarify missing user faillock files after reboot. Resolves: #2126632
+- pam_faillock: avoid logging an erroneous consecutive login failure message. Resolves: #2126648
+
+* Wed Sep 28 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-13
+- pam_pwhistory: load configuration from file. Resolves: #2126640
+
 * Thu Jun 23 2022 Iker Pedrosa <ipedrosa@redhat.com> - 1.5.1-12
 - pam_usertype: only use SYS_UID_MAX for system users. Resolves: #2078421
 
